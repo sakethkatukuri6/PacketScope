@@ -28,7 +28,7 @@ func main() {
 	iface := "Wi-fi"
 	maxpackets := 100
 	verbose := true
-	captured := 50
+	captured := 0
 	filterProtocol := "TCP"
 	tcpCount := 0
 	otherCount := 0
@@ -51,9 +51,10 @@ func main() {
 			otherCount++
 		}
 		if verbose && proto == filterProtocol {
-			fmt.Printf("matched frame #%d protocol: %s\n", i, iface)
+			fmt.Printf("matched frame #%d protocol: %s\n", i, proto)
 
 		}
 	}
+	fmt.Printf("Matched(%s): %d | Other: %d\n", filterProtocol, tcpCount, otherCount)
 	printConfig(iface, maxpackets, verbose, captured)
 }

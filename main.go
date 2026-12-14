@@ -20,15 +20,15 @@ func printheader() {
 	fmt.Println("Version:", verison)
 	fmt.Println("Status:", status)
 	fmt.Println("Language:", language)
-
 }
-func printConfig(iface string, maxpackets int, verbose bool, captured int) {
 
+func printConfig(iface string, maxpackets int, verbose bool, captured int) {
 	fmt.Println("Network Interface:", iface)
 	fmt.Println("MAX Packets:", maxpackets)
 	fmt.Println("Verbose:", verbose)
 	fmt.Println("Captured:", captured)
 }
+
 func main() {
 	printheader()
 	iface := "Wi-fi"
@@ -37,7 +37,11 @@ func main() {
 	captured := 0
 	filterProtocol := "TCP"
 	tcpCount := 0
+	udpCount := 0
+	icmpCount := 0
 	otherCount := 0
+	totalBytes := 0
+
 	for i := 0; i < maxpackets; i++ {
 		captured++
 		if verbose {
@@ -58,6 +62,7 @@ func main() {
 			Protocol: proto,
 			Length:   64 + (i % 500),
 		}
+		totalBytes += pkt.Length
 
 		switch pkt.Protocol {
 		case "TCP":
@@ -74,5 +79,7 @@ func main() {
 			fmt.Printf("matched frame #%d protocol: %s(%d bytes)\n", pkt.ID, pkt.Protocol, pkt.Length)
 		}
 	}
-	fmt.Printf("Totals -> TCP: %d | UDP: %d | ICMP: %d | Bytes: %d\n", tcpCount, udpCount, icmpCount, totalBytes)printConfig(iface, maxpackets, verbose, captured)
+
+	fmt.Printf("Totals -> TCP: %d | UDP: %d | ICMP: %d | Other: %d | Bytes: %d\n", tcpCount, udpCount, icmpCount, otherCount, totalBytes)
+	printConfig(iface, maxpackets, verbose, captured)
 }

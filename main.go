@@ -60,8 +60,12 @@ func main() {
 		}
 
 		switch pkt.Protocol {
-		case filterProtocol:
+		case "TCP":
 			tcpCount++
+		case "UDP":
+			udpCount++
+		case "ICMP":
+			icmpCount++
 		default:
 			otherCount++
 		}
@@ -70,6 +74,5 @@ func main() {
 			fmt.Printf("matched frame #%d protocol: %s(%d bytes)\n", pkt.ID, pkt.Protocol, pkt.Length)
 		}
 	}
-	fmt.Printf("Matched(%s): %d | Other: %d\n", filterProtocol, tcpCount, otherCount)
-	printConfig(iface, maxpackets, verbose, captured)
+	fmt.Printf("Totals -> TCP: %d | UDP: %d | ICMP: %d | Bytes: %d\n", tcpCount, udpCount, icmpCount, totalBytes)printConfig(iface, maxpackets, verbose, captured)
 }

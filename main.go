@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"flag"
+	"fmt"
+)
 
 const (
 	appname  = "PacketScope"
@@ -30,24 +33,27 @@ func printConfig(iface string, maxpackets int, verbose bool, captured int) {
 }
 
 func main() {
+	iface := flag.String("iface", "Wi-fi", "network interface name")
+	maxpackets := flag.Int("count", 100, "maximum number of packets to capture")
+	filterProtocol := flag.String("proto", "TCP", "protocol filter to highlight")
+	verbose := flag.Bool("verbose", true, "print per-frame capture details")
+	flag.Parse()
+
 	printheader()
-	iface := "Wi-fi"
-	maxpackets := 100
-	verbose := true
 	captured := 0
-	filterProtocol := "TCP"
 	tcpCount := 0
 	udpCount := 0
 	icmpCount := 0
 	otherCount := 0
 	totalBytes := 0
+	var packets []Packet
 
-	for i := 0; i < maxpackets; i++ {
+	for i := 0; i < *maxpackets; i++ {
 		captured++
-		if verbose {
-			fmt.Printf("frame #%d captured on %s\n", i, iface)
+		if *verbose {
+			fmt.Printf("frame #%d captured on %s\n", i, *iface)
 		} else if i%25 == 0 {
-			fmt.Printf("Progress: %d/%d packets captured\n", i, maxpackets)
+			fmt.Printf("Progress: %d/%d packets captured\n", i, *maxpackets)
 		}
 
 		proto := "UDP"
@@ -62,6 +68,7 @@ func main() {
 			Protocol: proto,
 			Length:   64 + (i % 500),
 		}
+		packets = append(packets, pkt)
 		totalBytes += pkt.Length
 
 		switch pkt.Protocol {
@@ -75,11 +82,11 @@ func main() {
 			otherCount++
 		}
 
-		if verbose && pkt.Protocol == filterProtocol {
+		if *verbose && pkt.Protocol == *filterProtocol {
 			fmt.Printf("matched frame #%d protocol: %s(%d bytes)\n", pkt.ID, pkt.Protocol, pkt.Length)
 		}
 	}
 
-	fmt.Printf("Totals -> TCP: %d | UDP: %d | ICMP: %d | Other: %d | Bytes: %d\n", tcpCount, udpCount, icmpCount, otherCount, totalBytes)
-	printConfig(iface, maxpackets, verbose, captured)
+	fmt.Printf("Totals -> TCP: %d | UDP: %d | ICMP: %d | Other: %d | Bytes: %d | Stored: %d\n", tcpCount, udpCount, icmpCount, otherCount, totalBytes, len(packets))
+	printConfig(*iface, *maxpackets, *verbose, captured)
 }
